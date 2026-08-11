@@ -11,8 +11,6 @@ Niente qui apre o chiude niente. Di `apri` e `chiudi` si prova la decisione, mai
 l'esecuzione: ogni strumento finto lascia scritto su una spia quando viene
 eseguito, e l'ultimo test controlla che la spia sia rimasta vuota.
 """
-import importlib.machinery
-import importlib.util
 import json
 import os
 import re
@@ -39,16 +37,12 @@ os.environ["PATH"] = BIN
 os.environ["CAPITANERIA_SPIA"] = SPIA
 os.environ["PYTHONIOENCODING"] = "utf-8"
 
-from capitaneria import flotta  # noqa: E402
+from capitaneria import cli, flotta  # noqa: E402
 
-# Il comando sta in bin/ e non ha estensione: si carica per percorso, con un nome
-# suo, perche' `capitaneria` e' gia' il pacchetto.
+# Si lancia lo scafo in bin/ e non `python3 -m`: e' la via che passa anche per il
+# collegamento in ~/.local/bin, cioe' quella che usa davvero chi ha il repo e non
+# il pacchetto.
 COMANDO = os.path.join(ROOT, "bin", "capitaneria")
-_spec = importlib.util.spec_from_loader(
-    "capitaneria_comando",
-    importlib.machinery.SourceFileLoader("capitaneria_comando", COMANDO))
-cli = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(cli)
 
 PASS, FAIL = [], []
 
